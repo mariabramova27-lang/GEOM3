@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Квест · Геометрия · Модуль 3</title>
+<style>
+  :root{
+    --bg:#f7f2ff;--ink:#2a2350;--soft:#7a6fa8;--p1:#8b6dff;--p1d:#6c4ae0;
+    --p2:#ff8fb1;--p3:#5ed0b8;--gold:#ffce54;--ok:#4caf7d;--err:#ff6b6b;
+    --line:#ece4fa;--sh:0 10px 30px rgba(74,54,140,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,'Nunito',sans-serif;
+    background:radial-gradient(1200px 600px at 10% -10%,#ffe3ef 0%,transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%,#dcf8f1 0%,transparent 55%),
+      radial-gradient(900px 500px at 50% 110%,#ffe9c9 0%,transparent 55%),var(--bg);
+    color:var(--ink);min-height:100vh;overflow-x:hidden}
+  .wrap{max-width:820px;margin:0 auto;padding:20px 16px 80px;position:relative;z-index:2}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;
+    color:var(--soft);margin-bottom:14px}
+  .brand-logo{width:34px;height:34px;border-radius:10px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;
+    align-items:center;justify-content:center;font-size:17px;
+    box-shadow:0 6px 14px rgba(0,0,0,.15);position:relative}
+  .brand-logo::after{content:"";position:absolute;inset:3px;border-radius:7px;
+    border:1.5px solid rgba(255,255,255,.55)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--sh);padding:24px;animation:pop .4s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  h1{font-size:clamp(22px,4vw,30px);margin:0 0 8px;letter-spacing:-.5px;
+    background:linear-gradient(135deg,var(--p1d),var(--p2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:14.5px;line-height:1.6;color:var(--soft);margin:0 0 18px}
+  .lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:10px;margin-bottom:18px}
+  .lesson-card{padding:14px 10px;background:#faf8ff;border:2px solid var(--line);
+    border-radius:14px;cursor:pointer;text-align:center;transition:.2s;
+    font-weight:800;font-size:12.5px;color:var(--ink)}
+  .lesson-card:hover{border-color:var(--p1);transform:translateY(-2px)}
+  .lesson-card.active{border-color:var(--p1);
+    background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;
+    box-shadow:0 8px 20px rgba(139,109,255,.3)}
+  .lesson-card .l-emoji{font-size:26px;display:block;margin-bottom:4px}
+  .theme-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .theme-btn{padding:8px 14px;border-radius:10px;border:2px solid var(--line);
+    background:#faf8ff;font-weight:800;font-size:12.5px;cursor:pointer;transition:.15s}
+  .theme-btn.active{border-color:var(--p1);background:#f3ecff;color:var(--p1d)}
+  button.btn-p{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;
+    border:none;border-radius:14px;padding:13px 24px;font-family:inherit;
+    font-weight:800;font-size:15px;cursor:pointer;width:100%;
+    box-shadow:0 10px 24px rgba(139,109,255,.35);transition:.15s}
+  button.btn-p:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  button.btn-g{background:#faf8ff;color:var(--p1d);border:1px solid var(--line);
+    border-radius:12px;padding:11px 20px;font-family:inherit;font-weight:800;
+    font-size:14px;cursor:pointer;transition:.15s}
+  button.btn-g:hover{background:#f3ecff}
+  .quest-header{display:flex;justify-content:space-between;align-items:center;
+    gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .progress-dots{display:flex;gap:5px;flex-wrap:wrap}
+  .progress-dots span{width:22px;height:8px;border-radius:4px;
+    background:var(--line);transition:.3s}
+  .progress-dots span.done{background:var(--p1)}
+  .progress-dots span.now{background:var(--p1d);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .timer{font-family:'Consolas',monospace;font-size:18px;font-weight:900;
+    color:var(--p1d);background:#faf8ff;border:1px solid var(--line);
+    padding:7px 14px;border-radius:12px;display:flex;align-items:center;gap:6px}
+  .timer::before{content:"⏱";font-size:16px}
+  .timer.warn{color:var(--err);animation:pulse 1.2s infinite}
+  .task-card{background:#fff;border:1px solid var(--line);border-radius:22px;
+    padding:24px;box-shadow:var(--sh);animation:pop .35s ease}
+  .task-tag{font-size:11.5px;font-weight:800;letter-spacing:1.2px;
+    text-transform:uppercase;color:var(--p1);margin-bottom:6px;
+    display:flex;justify-content:space-between;align-items:center}
+  .task-tag .t-num{background:#faf8ff;color:var(--p1d);padding:3px 10px;
+    border-radius:999px;font-size:11px}
+  .task-story{font-size:15.5px;line-height:1.6;margin:10px 0 14px}
+  .task-story b{color:var(--p1d)}
+  .task-question{font-size:17px;font-weight:900;margin:14px 0;
+    padding:12px 14px;background:#faf8ff;border-left:4px solid var(--p1);
+    border-radius:10px;line-height:1.5}
+  .answer-input{width:100%;font-family:inherit;font-size:17px;font-weight:800;
+    padding:14px 16px;border:2px solid var(--line);border-radius:12px;
+    background:#faf8ff;color:var(--ink);transition:.15s;margin:6px 0}
+  .answer-input:focus{outline:none;border-color:var(--p1);
+    box-shadow:0 0 0 4px rgba(139,109,255,.15);background:#fff}
+  .answer-input.shake{animation:shake .4s;border-color:var(--err)}
+  .answer-input.ok{border-color:var(--ok);background:rgba(76,175,125,.1)}
+  .answer-unit{font-size:15px;font-weight:800;color:var(--p1d);margin-left:8px}
+  .options{display:grid;gap:8px;margin:14px 0}
+  .option{display:block;width:100%;text-align:left;padding:12px 16px;
+    background:#faf8ff;border:2px solid var(--line);border-radius:12px;
+    cursor:pointer;font-size:14px;font-weight:700;color:var(--ink);
+    transition:.15s;font-family:inherit}
+  .option:hover:not(:disabled){border-color:var(--p1);background:var(--line)}
+  .option.selected{border-color:var(--p1);background:var(--line);
+    box-shadow:0 4px 12px rgba(139,109,255,.2)}
+  .option.correct{border-color:var(--ok);background:rgba(76,175,125,.15);color:var(--ok)}
+  .option.wrong{border-color:var(--err);background:rgba(255,107,107,.1);color:var(--err)}
+  .option:disabled{cursor:default}
+  .feedback{margin:14px 0;padding:12px 16px;border-radius:12px;
+    font-size:14px;font-weight:700;line-height:1.5;animation:pop .3s ease}
+  .feedback.ok{background:rgba(76,175,125,.15);color:var(--ok);border:1px solid var(--ok)}
+  .feedback.no{background:rgba(255,107,107,.12);color:var(--err);border:1px solid var(--err)}
+  .hint-box{margin-top:10px;padding:12px 14px;background:rgba(255,206,84,.15);
+    border:1px solid var(--gold);border-radius:12px;font-size:13px;line-height:1.55}
+  .hint-box b{color:var(--gold)}
+  .actions-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .actions-row button{flex:1;min-width:140px}
+  .results-card{text-align:center;padding:26px 20px}
+  .results-trophy{font-size:72px;display:inline-block;animation:pop .6s ease}
+  .results-h{font-size:24px;margin:8px 0;font-weight:900;
+    background:linear-gradient(135deg,var(--p1d),var(--p2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .results-medal{display:inline-block;margin:12px auto;padding:9px 22px;
+    border-radius:999px;background:rgba(255,206,84,.2);border:1px solid var(--gold);
+    font-weight:900;color:var(--p1d);font-size:14px}
+  .results-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+    gap:10px;margin:18px 0;max-width:500px;margin-left:auto;margin-right:auto}
+  .r-stat{background:#faf8ff;border:1px solid var(--line);border-radius:12px;padding:12px 8px}
+  .r-stat .rl{font-size:10.5px;font-weight:800;letter-spacing:.5px;
+    text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+  .r-stat .rv{font-size:20px;font-weight:900;color:var(--p1d)}
+  .review-list{max-width:600px;margin:20px auto 0;text-align:left}
+  .review-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;
+    background:#faf8ff;border-radius:10px;margin-bottom:6px;font-size:13px;line-height:1.5}
+  .review-item .ri-icon{font-weight:900;font-size:16px;flex-shrink:0;line-height:1.4}
+  .review-item.ok .ri-icon{color:var(--ok)}
+  .review-item.no .ri-icon{color:var(--err)}
+  .review-item .ri-text{flex:1}
+  .review-item .ri-ans{color:var(--soft);font-size:12px;font-weight:700;margin-top:2px}
+  .hidden{display:none!important}
+  .tiny{font-size:12.5px;color:var(--soft)}
+  .center{text-align:center}
+  .promo-line{margin-top:20px;font-size:12px;color:var(--soft);text-align:center;
+    line-height:1.6;padding:12px;border-top:1px dashed var(--line)}
+  .promo-line b{color:var(--p1d)}
+  .promo-line a{color:var(--p1d);font-weight:700;text-decoration:none;
+    border-bottom:1px dashed currentColor}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
+  .particle{position:absolute;font-size:20px;animation:fall 1.4s linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(540deg);opacity:0}}
+  @media(max-width:600px){
+    .wrap{padding:14px 12px 80px}
+    .card,.task-card{padding:18px;border-radius:18px}
+    .lesson-grid{grid-template-columns:repeat(2,1fr)}
+    .timer{font-size:15px;padding:6px 10px}
+  }
+</style>
+</head>
+<body>
+<div id="fx"></div>
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-logo">🔷</div>
+    <div>Мягкая математика · Модуль 3 · Геометрия</div>
+  </div>
+  <main id="main"></main>
+</div>
+<script>
+const LESSONS = [
+  {id:1, emoji:'📐', name:'Фигуры и площадь'},
+  {id:2, emoji:'🟩', name:'Клетчатая бумага'},
+  {id:3, emoji:'🔺', name:'Треугольники'},
+  {id:4, emoji:'🧊', name:'Развёртки'},
+  {id:5, emoji:'🦋', name:'Симметрия'},
+  {id:6, emoji:'✂️', name:'Разрезания'},
+  {id:7, emoji:'🎨', name:'Раскраски и оценка'},
+  {id:8, emoji:'🏆', name:'Итоговый квест'}
+];
+
+const TASKS = {
+  1:[
+    {t:'input', tag:'Периметр', q:'Прямоугольник 6×4 см. Найди периметр.', a:20, u:'см', h:'P = 2(a+b) = 2(6+4) = 20'},
+    {t:'input', tag:'Площадь', q:'Квадрат со стороной 7 см. Найди площадь.', a:49, u:'см²', h:'S = a² = 7·7 = 49'},
+    {t:'choice', tag:'Логика', q:'Периметр квадрата 36 см. Какая у него сторона?', opts:[
+      {text:'6 см', correct:false},{text:'9 см', correct:true},{text:'12 см', correct:false},{text:'18 см', correct:false}], h:'P = 4a → a = 36÷4 = 9'},
+    {t:'input', tag:'Обратная', q:'Площадь прямоугольника 48 см², одна сторона 6 см. Найди вторую.', a:8, u:'см', h:'S = a·b → b = 48÷6 = 8'},
+    {t:'choice', tag:'Звёздочка', q:'Прямоугольник разрезали на 2 квадрата. Периметр каждого 16 см. Площадь исходного прямоугольника?', opts:[
+      {text:'16 см²', correct:false},{text:'32 см²', correct:true},{text:'64 см²', correct:false},{text:'8 см²', correct:false}], h:'Квадрат 4×4, прямоугольник 8×4, S = 32'}
+  ],
+  2:[
+    {t:'input', tag:'Площадь', q:'Прямоугольник 5×3 с вырезанным углом 2×1. Площадь в клетках?', a:13, u:'кл.', h:'15 − 2 = 13'},
+    {t:'input', tag:'Квадраты', q:'Сколько квадратов 1×1 в прямоугольнике 4×6?', a:24, u:'шт.', h:'4·6 = 24'},
+    {t:'choice', tag:'Танграм', q:'Сколько треугольных деталей в классическом танграме?', opts:[
+      {text:'3', correct:false},{text:'5', correct:true},{text:'7', correct:false},{text:'2', correct:false}], h:'В танграме 5 треугольников, 1 квадрат, 1 параллелограмм'},
+    {t:'input', tag:'Пентамино', q:'Сколько существует фигур пентамино (из 5 квадратов)?', a:12, u:'фигур', h:'Классический набор — 12 фигур'},
+    {t:'choice', tag:'Звёздочка', q:'Сколько треугольников в звезде из 5 лучей?', opts:[
+      {text:'5', correct:false},{text:'10', correct:true},{text:'15', correct:false},{text:'8', correct:false}], h:'5 маленьких + 5 больших = 10'}
+  ],
+  3:[
+    {t:'choice', tag:'Неравенство', q:'Можно ли построить треугольник со сторонами 3, 4, 8?', opts:[
+      {text:'Да', correct:false},{text:'Нет', correct:true},{text:'Только равнобедренный', correct:false},{text:'Зависит от углов', correct:false}], h:'3+4 = 7 < 8 — нельзя'},
+    {t:'choice', tag:'Виды', q:'Треугольник со сторонами 5, 5, 8. Какой он?', opts:[
+      {text:'Равносторонний', correct:false},{text:'Равнобедренный', correct:true},{text:'Разносторонний', correct:false},{text:'Прямоугольный', correct:false}], h:'Две стороны равны — равнобедренный'},
+    {t:'input', tag:'Периметр', q:'Периметр равностороннего треугольника 27 см. Найди сторону.', a:9, u:'см', h:'P = 3a → a = 27÷3 = 9'},
+    {t:'choice', tag:'Логика', q:'Может ли треугольник иметь два прямых угла?', opts:[
+      {text:'Да', correct:false},{text:'Нет', correct:true},{text:'Только равнобедренный', correct:false},{text:'Только прямоугольный', correct:false}], h:'Сумма углов 180°, два по 90° = 180°, третьего не останется'},
+    {t:'choice', tag:'Звёздочка', q:'Сколько равнобедренных треугольников в квадрате с двумя диагоналями?', opts:[
+      {text:'4', correct:false},{text:'6', correct:false},{text:'8', correct:true},{text:'10', correct:false}], h:'4 маленьких + 4 больших = 8'}
+  ],
+  4:[
+    {t:'input', tag:'Объём', q:'Объём куба с ребром 5 см.', a:125, u:'см³', h:'V = a³ = 5·5·5 = 125'},
+    {t:'input', tag:'Объём', q:'Параллелепипед 3×4×5. Объём?', a:60, u:'см³', h:'V = a·b·c = 3·4·5 = 60'},
+    {t:'choice', tag:'Развёртки', q:'Сколько существует развёрток куба?', opts:[
+      {text:'6', correct:false},{text:'8', correct:false},{text:'11', correct:true},{text:'14', correct:false}], h:'Классический результат — 11 различных развёрток'},
+    {t:'input', tag:'Развёртка', q:'Из скольких квадратов состоит развёртка куба?', a:6, u:'кв.', h:'У куба 6 граней'},
+    {t:'input', tag:'Звёздочка', q:'Объём параллелепипеда 120 см³, две стороны 4 и 5 см. Третья?', a:6, u:'см', h:'V = a·b·c → c = 120÷(4·5) = 6'}
+  ],
+  5:[
+    {t:'input', tag:'Квадрат', q:'Сколько осей симметрии у квадрата?', a:4, u:'оси', h:'2 по сторонам + 2 по диагоналям'},
+    {t:'input', tag:'Треугольник', q:'Сколько осей симметрии у равностороннего треугольника?', a:3, u:'оси', h:'По одной через каждую вершину'},
+    {t:'input', tag:'Прямоугольник', q:'Сколько осей симметрии у прямоугольника (не квадрата)?', a:2, u:'оси', h:'Только через середины противоположных сторон'},
+    {t:'choice', tag:'Круг', q:'Сколько осей симметрии у круга?', opts:[
+      {text:'1', correct:false},{text:'2', correct:false},{text:'4', correct:false},{text:'Бесконечно много', correct:true}], h:'Любая прямая через центр — ось симметрии'},
+    {t:'choice', tag:'Звёздочка', q:'У буквы «А» есть ось симметрии?', opts:[
+      {text:'Да, вертикальная', correct:true},{text:'Да, горизонтальная', correct:false},{text:'Нет', correct:false},{text:'Только у заглавной', correct:false}], h:'Заглавная «А» симметрична относительно вертикальной оси'}
+  ],
+  6:[
+    {t:'input', tag:'Разрезание', q:'Квадрат 6×6 разрезать на квадраты 2×2. Сколько получится?', a:9, u:'кв.', h:'6÷2 = 3, 3·3 = 9'},
+    {t:'choice', tag:'Спички', q:'Из 6 спичек нужно сложить 4 равносторонних треугольника. Как?', opts:[
+      {text:'На плоскости', correct:false},{text:'В пространстве (тетраэдр)', correct:true},{text:'Невозможно', correct:false},{text:'Только 2 треугольника', correct:false}], h:'Тетраэдр — 4 треугольника из 6 рёбер'},
+    {t:'choice', tag:'Разрезание', q:'Можно ли квадрат 5×5 разрезать на прямоугольники 1×2?', opts:[
+      {text:'Да', correct:false},{text:'Нет', correct:true},{text:'Только на 5 частей', correct:false},{text:'Зависит от способа', correct:false}], h:'Площадь 25 нечётна, 1×2 даёт чётную площадь'},
+    {t:'choice', tag:'Перекладывание', q:'Переложить 2 спички, чтобы из 5 квадратов стало 4. Возможно?', opts:[
+      {text:'Да', correct:true},{text:'Нет', correct:false},{text:'Только если убрать 1', correct:false},{text:'Только из 6 квадратов', correct:false}], h:'Классическая головоломка — да'},
+    {t:'choice', tag:'Звёздочка', q:'Можно ли квадрат 4×4 разрезать на 4 равные части?', opts:[
+      {text:'Только 1 способом', correct:false},{text:'Несколькими способами', correct:true},{text:'Нельзя', correct:false},{text:'Только на треугольники', correct:false}], h:'Минимум 6 разных способов по клеткам'}
+  ],
+  7:[
+    {t:'choice', tag:'Раскраска', q:'Доска 8×8 без двух противоположных углов. Можно разрезать на доминошки 1×2?', opts:[
+      {text:'Да', correct:false},{text:'Нет', correct:true},{text:'Только на 30', correct:false},{text:'Зависит от углов', correct:false}], h:'Углы одного цвета, остаётся 30+32 — нельзя'},
+    {t:'choice', tag:'Раскраска', q:'Доска 8×8 без двух соседних углов. Можно?', opts:[
+      {text:'Да', correct:true},{text:'Нет', correct:false},{text:'Только на 31', correct:false},{text:'Зависит от расположения', correct:false}], h:'Соседние углы разного цвета — остаётся 31+31'},
+    {t:'choice', tag:'Оценка', q:'Можно ли квадрат 7×7 разрезать на прямоугольники 1×3?', opts:[
+      {text:'Да', correct:false},{text:'Нет', correct:true},{text:'Только на 16 частей', correct:false},{text:'Зависит от способа', correct:false}], h:'Площадь 49 не делится на 3'},
+    {t:'choice', tag:'Контрпример', q:'«Любой четырёхугольник с равными сторонами — квадрат». Верно?', opts:[
+      {text:'Да', correct:false},{text:'Нет, есть ромб', correct:true},{text:'Нет, есть трапеция', correct:false},{text:'Да, всегда', correct:false}], h:'Ромб — все стороны равны, но углы не прямые'},
+    {t:'choice', tag:'Звёздочка', q:'В квадрате 2×2 пять точек. Обязательно ли две на расстоянии ≤ √2?', opts:[
+      {text:'Да, по принципу Дирихле', correct:true},{text:'Нет, можно разнести', correct:false},{text:'Только если точки на границе', correct:false},{text:'Зависит от расположения', correct:false}], h:'Разбиваем на 4 квадрата 1×1, две точки попадут в один'}
+  ],
+  8:[
+    {t:'input', tag:'Площадь', q:'Прямоугольник 8×3. Площадь?', a:24, u:'см²', h:'S = 8·3 = 24'},
+    {t:'choice', tag:'Треугольники', q:'Можно ли построить треугольник со сторонами 2, 3, 6?', opts:[
+      {text:'Да', correct:false},{text:'Нет', correct:true},{text:'Только прямоугольный', correct:false},{text:'Только равнобедренный', correct:false}], h:'2+3 = 5 < 6'},
+    {t:'input', tag:'Объём', q:'Куб с ребром 4 см. Объём?', a:64, u:'см³', h:'V = 4³ = 64'},
+    {t:'input', tag:'Симметрия', q:'Сколько осей симметрии у равностороннего треугольника?', a:3, u:'оси', h:'По одной через каждую вершину'},
+    {t:'choice', tag:'Олимпиадная', q:'Доска 8×8 без двух соседних углов. Можно разрезать на доминошки?', opts:[
+      {text:'Да', correct:true},{text:'Нет', correct:false},{text:'Только на 30', correct:false},{text:'Зависит от углов', correct:false}], h:'Соседние углы разного цвета — остаётся 31+31'}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const main = () => $('main');
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+
+let state = {lesson:1, idx:0, results:[], startedAt:0, elapsed:0, timerInterval:null};
+const TIME = 20*60*1000;
+
+function beep(f=880,d=0.3){try{
+  const c=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());
+  const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+  o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.14,c.currentTime+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+d);o.start();
+  o.stop(c.currentTime+d+0.02);}catch(e){}}
+
+function confetti(n=22){
+  const emo=['⭐','✨','🎉','💫','🔷','🏅','🌟','🎈'];
+  const fx=$('fx');
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.textContent=emo[Math.floor(Math.random()*emo.length)];
+    p.style.left=Math.random()*100+'vw';p.style.top='-30px';
+    p.style.animationDuration=(1.1+Math.random()*1.2)+'s';
+    p.style.fontSize=(16+Math.random()*18)+'px';
+    fx.appendChild(p);setTimeout(()=>p.remove(),2500);
+  }
+}
+
+function fmt(ms){const s=Math.max(0,Math.floor(ms/1000));
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+
+function renderIntro(){
+  clearInterval(state.timerInterval);
+  main().innerHTML = `
+    <section class="card">
+      <h1>Квест «Город Форм»</h1>
+      <p class="lead">8 занятий · 5 заданий в каждом · выбирай тему и проверяй себя. Внутри — задачи от ВПР до олимпиадных.</p>
+      <div class="lesson-grid" id="lessonGrid">
+        ${LESSONS.map(l=>`<div class="lesson-card ${l.id===state.lesson?'active':''}" data-id="${l.id}">
+          <span class="l-emoji">${l.emoji}</span>${l.name}</div>`).join('')}
+      </div>
+      <button class="btn-p" id="startBtn">🚀 Начать квест</button>
+      <p class="tiny center" style="margin-top:14px">⏱ 20 минут на занятие · ответ числом · Enter — проверить</p>
+    </section>
+  `;
+  document.querySelectorAll('#lessonGrid .lesson-card').forEach(c=>{
+    c.addEventListener('click',()=>{
+      state.lesson=+c.dataset.id;
+      document.querySelectorAll('#lessonGrid .lesson-card').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');beep(660,0.1);
+    });
+  });
+  $('startBtn').addEventListener('click',startQuest);
+}
+
+function startQuest(){
+  state.idx=0;state.results=[];state.startedAt=Date.now();
+  state.lesson = +document.querySelector('.lesson-card.active').dataset.id;
+  main().innerHTML = `
+    <div class="quest-header">
+      <div class="progress-dots" id="dots"></div>
+      <div class="timer" id="timer">20:00</div>
+    </div>
+    <div id="taskBox"></div>
+  `;
+  renderDots();renderTask();startTimer();beep(1046,0.3);
+}
+
+function startTimer(){
+  clearInterval(state.timerInterval);
+  state.timerInterval=setInterval(()=>{
+    state.elapsed=Date.now()-state.startedAt;
+    const rem=Math.max(0,TIME-state.elapsed);
+    const t=$('timer');if(t)t.textContent=fmt(rem);
+    if(rem<3*60*1000&&t)t.classList.add('warn');
+    if(rem<=0){clearInterval(state.timerInterval);finish(true);}
+  },250);
+}
+
+function renderDots(){
+  const tasks=TASKS[state.lesson];
+  $('dots').innerHTML=tasks.map((_,i)=>{
+    let c='';if(i<state.results.length)c='done';else if(i===state.idx)c='now';
+    return `<span class="${c}"></span>`;
+  }).join('');
+}
+
+function renderTask(){
+  const tasks=TASKS[state.lesson];
+  const task=tasks[state.idx];
+  if(!task){finish(false);return;}
+  renderDots();
+  let body='';
+  if(task.t==='input'){
+    body=`<input class="answer-input" id="ans" type="text" inputmode="decimal" placeholder="Введи ответ..." autocomplete="off">
+      <div style="text-align:right;font-size:13px;font-weight:800;color:var(--p1d);margin-top:4px">${task.u||''}</div>`;
+  } else {
+    const sh=shuffle([...task.opts]);
+    window._shuffled=sh;
+    body=`<div class="options" id="opts">${sh.map((o,i)=>`<button class="option" type="button" data-i="${i}">${o.text}</button>`).join('')}</div>`;
+  }
+  $('taskBox').innerHTML=`
+    <div class="task-card">
+      <div class="task-tag"><span>${task.tag||'Задача'}</span><span class="t-num">${state.idx+1} / ${tasks.length}</span></div>
+      <div class="task-story">${task.q}</div>
+      ${body}
+      <div id="fb"></div>
+      <div id="hint"></div>
+      <div class="actions-row" id="acts">
+        <button class="btn-g" id="hintBtn" type="button">💡 Подсказка</button>
+        <button class="btn-p" id="checkBtn" type="button" style="flex:2">✓ Проверить</button>
+      </div>
+    </div>`;
+  const checkBtn=$('checkBtn'),hintBtn=$('hintBtn');
+  if(task.t==='input'){
+    const inp=$('ans');setTimeout(()=>inp.focus(),80);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});
+  } else {
+    let sel=null;
+    document.querySelectorAll('#opts .option').forEach(b=>{
+      b.addEventListener('click',()=>{
+        if(b.disabled)return;
+        document.querySelectorAll('#opts .option').forEach(x=>x.classList.remove('selected'));
+        b.classList.add('selected');sel=+b.dataset.i;beep(660,0.1);
+      });
+    });
+    window._sel=()=>sel;
+  }
+  hintBtn.addEventListener('click',()=>{
+    const h=$('hint');
+    if(h.innerHTML){h.innerHTML='';return;}
+    h.innerHTML=`<div class="hint-box"><b>💡 Подсказка:</b> ${task.h}</div>`;
+    beep(660,0.1);
+  });
+  checkBtn.addEventListener('click',check);
+}
+
+function check(){
+  const tasks=TASKS[state.lesson];
+  const task=tasks[state.idx];
+  const fb=$('fb'),checkBtn=$('checkBtn'),hintBtn=$('hintBtn');
+  if(!fb||checkBtn.disabled)return;
+  let ok=false,userAns=null;
+  if(task.t==='input'){
+    const inp=$('ans');if(!inp)return;
+    const raw=inp.value.trim();
+    if(!raw){inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),500);return;}
+    const v=parseFloat(raw.replace(',','.'));
+    ok=!isNaN(v)&&Math.abs(v-task.a)<0.001;
+    userAns=v;inp.disabled=true;
+    if(ok)inp.classList.add('ok');
+  } else {
+    const sel=window._sel?window._sel():null;
+    if(sel===null||sel===undefined)return;
+    const sh=window._shuffled;
+    document.querySelectorAll('#opts .option').forEach((b,i)=>{
+      b.disabled=true;
+      if(sh[i].correct)b.classList.add('correct');
+      else if(i===sel)b.classList.add('wrong');
+    });
+    ok=sh[sel].correct;userAns=sh[sel].text;
+  }
+  checkBtn.disabled=true;hintBtn.disabled=true;
+  const ansStr=task.t==='input'?task.a+(task.u?' '+task.u:''):task.opts.find(o=>o.correct).text;
+  if(ok){
+    fb.innerHTML=`<div class="feedback ok"><b>✓ Верно!</b> ${ansStr}</div>`;
+    beep(1046,0.3);confetti(14);
+  } else {
+    fb.innerHTML=`<div class="feedback no"><b>✗ Не совсем.</b> Правильный ответ: <b>${ansStr}</b></div>`;
+    beep(280,0.35);
+    $('hint').innerHTML=`<div class="hint-box"><b>💡 Подсказка:</b> ${task.h}</div>`;
+  }
+  state.results.push({correct:ok});
+  const isLast=state.idx>=tasks.length-1;
+  const nb=document.createElement('button');
+  nb.className='btn-p';nb.textContent=isLast?'🏆 Итоги':'Дальше →';
+  nb.style.marginTop='12px';
+  nb.addEventListener('click',()=>{
+    if(isLast)finish(false);
+    else{state.idx++;renderTask();window.scrollTo({top:0,behavior:'smooth'});}
+  });
+  const acts=$('acts');acts.innerHTML='';acts.appendChild(nb);
+}
+
+function finish(timeout){
+  clearInterval(state.timerInterval);
+  const tasks=TASKS[state.lesson];
+  const correct=state.results.filter(r=>r.correct).length;
+  const total=tasks.length;
+  const elapsed=state.elapsed||(Date.now()-state.startedAt);
+  let medal,emoji;
+  if(correct===total){medal='🏆 Освоил';emoji='🎉';}
+  else if(correct>=total*0.8){medal='🎖 Умею';emoji='💪';}
+  else if(correct>=total*0.5){medal='📖 Знаком';emoji='🌱';}
+  else{medal='🌟 Тренируюсь';emoji='🚀';}
+  main().innerHTML=`
+    <section class="card results-card">
+      <div class="results-trophy">${emoji}</div>
+      <div class="results-h">${timeout?'⏰ Время вышло!':'Квест завершён!'}</div>
+      <div class="results-medal">${medal} · ${correct}/${total}</div>
+      <div class="results-stats">
+        <div class="r-stat"><div class="rl">Правильно</div><div class="rv">${correct}/${total}</div></div>
+        <div class="r-stat"><div class="rl">Время</div><div class="rv">${fmt(elapsed)}</div></div>
+        <div class="r-stat"><div class="rl">Занятие</div><div class="rv" style="font-size:14px">${state.lesson}</div></div>
+      </div>
+      <div class="review-list" id="reviewList"></div>
+      <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn-g" id="backBtn" style="min-width:140px">← Другое занятие</button>
+        <button class="btn-p" id="retryBtn" style="min-width:140px">↺ Ещё раз</button>
+      </div>
+      <div class="promo-line">
+        <b>Мягкая математика</b> · проект развития математических способностей ·
+        <a href="https://vk.com/smartskillsmaria" target="_blank" rel="noopener">группа ВК</a> ·
+        <a href="https://vk.com/im/convo/-229273902?entrypoint=community_page&amp;tab=all" target="_blank" rel="noopener">Мария Абрамова</a>
+      </div>
+    </section>`;
+  if(correct===total){confetti(50);setTimeout(()=>confetti(30),500);}
+  else if(correct>=total*0.8)confetti(20);
+  beep(1046,0.4);
+  $('backBtn').addEventListener('click',renderIntro);
+  $('retryBtn').addEventListener('click',startQuest);
+}
+
+renderIntro();
+</script>
+</body>
+</html>
